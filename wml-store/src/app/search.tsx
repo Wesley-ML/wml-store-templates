@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View, type ViewToken } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ArrowLeftIAIcon from '@/components/icons/ArrowLeftIAicon';
@@ -25,6 +25,7 @@ import { getCmsPage, type CmsPage } from '@/services/cms';
 import { resolvePageTheme, resolvePageThemeColors } from '@/services/cms-page-theme';
 import { isFavorite } from '@/services/favorites';
 import { clearRecentSearches as clearStoredRecentSearches, getRecentSearches, removeRecentSearch, saveRecentSearch } from '@/services/recent-searches';
+import { rememberRecentlyViewedProduct } from '@/services/recently-viewed-products';
 import { trackEvent } from '@/services/telemetry';
 import { abortSpeechRecognition, isSpeechRecognitionAvailable, isSpeechRecognitionModuleInstalled, requestSpeechRecognitionPermissions, startSpeechRecognition, stopSpeechRecognition, subscribeSpeechRecognitionEvent, type VoiceRecognitionErrorEvent, type VoiceRecognitionResultEvent } from '@/services/speech-recognition';
 
@@ -175,6 +176,28 @@ export default function SearchScreen() {
   const activeFacets = mergeFacets(contextFacets, selectedFacets);
   const facetSignature = JSON.stringify(selectedFacets);
   const productRows = useMemo(() => buildProductGridRows(products), [products]);
+  const plpTrackingKey = `${activeQuery.trim().toLowerCase()}|${JSON.stringify(activeFacets.map(facetIdentity))}|${sort}`;
+  const plpTrackingContextRef = useRef({ key: '', enabled: false });
+  const trackedPlpKeyRef = useRef<string | null>(null);
+  const plpViewabilityConfig = useRef({ itemVisiblePercentThreshold: 50, minimumViewTime: 300 }).current;
+  plpTrackingContextRef.current = {
+    key: plpTrackingKey,
+    enabled: Boolean((activeQuery || activeFacets.length > 0) && listingResolution && !loading && products.length > 0),
+  };
+  if (!plpTrackingContextRef.current.enabled) trackedPlpKeyRef.current = null;
+  const onPlpViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken<ProductGridRow>[] }) => {
+    const context = plpTrackingContextRef.current;
+    if (!context.enabled || trackedPlpKeyRef.current === context.key) return;
+
+    const firstVisibleRow = viewableItems
+      .filter((token) => token.isViewable && token.index !== null && token.item.products.length > 0)
+      .sort((left, right) => (left.index ?? Number.MAX_SAFE_INTEGER) - (right.index ?? Number.MAX_SAFE_INTEGER))[0];
+    const firstVisibleProduct = firstVisibleRow?.item.products[0];
+    if (!firstVisibleProduct?.id) return;
+
+    trackedPlpKeyRef.current = context.key;
+    void rememberRecentlyViewedProduct(firstVisibleProduct.id);
+  }).current;
   const popularTerms = cmsPopularTerms?.length ? cmsPopularTerms : DEFAULT_POPULAR_SEARCH_TERMS;
   const showSearchCms = searchOpen && !activeQuery && activeFacets.length === 0;
   const isCollectionListing = activeFacets.some((facet) => facet.key.trim().toLowerCase() === 'productclusterids');
@@ -595,6 +618,8 @@ export default function SearchScreen() {
           windowSize={7}
           removeClippedSubviews
           scrollEventThrottle={16}
+          viewabilityConfig={plpViewabilityConfig}
+          onViewableItemsChanged={onPlpViewableItemsChanged}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.listHeaderContent}>
@@ -654,6 +679,7 @@ export default function SearchScreen() {
             setContextFacets((current) => mergeFacets(current, scope));
             setSelectedFacets(nextFacets);
             setSort(nextSort);
+            setListingResolution(null);
             setFiltersVisible(false);
           }}
         />
