@@ -2,6 +2,7 @@ import { storeConfig } from '@/config/store';
 
 import { getStoredJson, removeStoredValue, setStoredJson } from './storage';
 import { fetchAuthenticated, getAccountSession, getVtexUserToken } from './auth';
+import { rememberRecentlyViewedProduct } from './recently-viewed-products';
 import { trackEvent } from './telemetry';
 
 export type CartOffering = {
@@ -151,6 +152,8 @@ function publishCartChange(orderForm: OrderForm) {
 function trackAddedCartItem(orderForm: OrderForm, itemId: string, sellerId: string, quantity: number) {
   const item = orderForm.items.find((cartItem) => cartItem.id === itemId && cartItem.seller === sellerId);
   if (!item) return;
+
+  void rememberRecentlyViewedProduct(item.productId);
 
   void trackEvent({
     name: 'add_to_cart',

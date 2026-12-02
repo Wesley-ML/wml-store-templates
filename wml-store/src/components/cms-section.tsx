@@ -34,6 +34,7 @@ import { ProductPlpGrid } from './product-plp-grid';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 import { ProductCollectionCarousel } from './product-collection-carousel';
+import { RecentlyViewedProductShelf } from './recently-viewed-product-shelf';
 import { WiddeHomeVideoCarousel } from './widde-home-video-carousel';
 import { styles } from './cms-section.styles';
 import { usePageTheme } from '@/context/page-theme-context';
@@ -62,6 +63,20 @@ const CATEGORY_WIDE_BANNER_ASPECT_RATIO = 3;
 
 function text(value: unknown) {
   return typeof value === 'string' ? value : '';
+}
+
+function isRecentlyViewedShelfTitle(data: Record<string, unknown>) {
+  const title = text(data.title)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+
+  return ['mais recentes', 'vistos recentemente', 'ultimos vistos', 'voce viu recentemente'].includes(title);
+}
+
+function isSearchRecentlyViewedShelf(data: Record<string, unknown>, searchPresentation: boolean) {
+  return searchPresentation && isRecentlyViewedShelfTitle(data);
 }
 
 type BannerDisplayMode = 'SliderHero' | 'SingleBanner' | 'BannerList' | 'RoundedBannerList' | 'GridList' | 'FitOnScreen';
@@ -572,8 +587,20 @@ function StreamShopBanner({ data }: { data: Record<string, unknown> }) {
 }
 
 function ProductTiles({ data, isHome = false, searchPresentation = false }: { data: Record<string, unknown>; isHome?: boolean; searchPresentation?: boolean }) {
+  if (isSearchRecentlyViewedShelf(data, searchPresentation)) {
+    return <View style={styles.tileStack}><RecentlyViewedProductShelf /></View>;
+  }
+
   const shelves = Array.isArray(data.shelves) ? data.shelves.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object')) : [];
-  return <View style={styles.tileStack}>{shelves.length ? shelves.map((shelf, index) => <ProductShelf key={index} data={shelf} isHome={isHome} searchPresentation={searchPresentation} />) : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />}</View>;
+  return (
+    <View style={styles.tileStack}>
+      {shelves.length
+        ? shelves.map((shelf, index) => isSearchRecentlyViewedShelf(shelf, searchPresentation)
+          ? <RecentlyViewedProductShelf key={index} />
+          : <ProductShelf key={index} data={shelf} isHome={isHome} searchPresentation={searchPresentation} />)
+        : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />}
+    </View>
+  );
 }
 
 function ScheduleCardShelf({ data }: { data: Record<string, unknown> }) {
@@ -935,6 +962,10 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
   const [heroIndex, setHeroIndex] = useState(0);
   const heroRef = useRef<ScrollView | null>(null);
   const data = section.data ?? {};
+  const isSearchRecentlyViewedShelf = searchPresentation && (
+    section.name === 'LastSeenProducts'
+    || (['ProductShelf', 'HighlightedProductShelf'].includes(section.name) && isRecentlyViewedShelfTitle(data))
+  );
 
   if (section.name === 'CategoryBackground') return null;
   const bannerImages = section.name === 'MultipleImageBanner' && Array.isArray(data.images) ? data.images : [];
@@ -1294,12 +1325,24 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
     );
   }
 
-  if (section.name === 'ProductShelf' || section.name === 'HighlightedProductShelf') {
-    return <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
+  if (section.name === 'ProductShelf') {
+    return isSearchRecentlyViewedShelf
+      ? <RecentlyViewedProductShelf />
+      : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
+  }
+
+  if (section.name === 'HighlightedProductShelf') {
+    return isSearchRecentlyViewedShelf
+      ? <RecentlyViewedProductShelf />
+      : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
   }
 
   if (section.name === 'ProductInfiniteScroll') return <ProductListingSection data={data} />;
-  if (section.name === 'LastSeenProducts') return <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
+  if (section.name === 'LastSeenProducts') {
+    return isSearchRecentlyViewedShelf
+      ? <RecentlyViewedProductShelf />
+      : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
+  }
 
   if (section.name === 'ProductTiles') return <ProductTiles data={data} isHome={isHome} searchPresentation={searchPresentation} />;
   if (section.name === 'ProductCollectionCarousel') return isHome ? <ProductCollectionCarousel data={data} /> : null;

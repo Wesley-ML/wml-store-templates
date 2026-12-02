@@ -38,6 +38,7 @@ import { Spacing } from '@/constants/theme';
 import { addItemToCart, getOrderForm, simulateProductShipping, type ShippingQuote } from '@/services/cart';
 import { getAllCompleteLookProducts, getProduct, getProductColorOptions, getSimilarProducts, ProductLoadError, type Product, type ProductInstallment, type ProductKitGroup, type ProductKitItem, type ProductLoadErrorKind, type ProductVariant } from '@/services/catalog';
 import { canSaveFavorites, getKnownFavoriteAuthState, isFavorite, toggleFavorite } from '@/services/favorites';
+import { rememberRecentlyViewedProduct } from '@/services/recently-viewed-products';
 import { getProductInformation, type SizebayProductInformation } from '@/services/sizebay';
 import { trackEvent } from '@/services/telemetry';
 import { htmlToPlainText } from '@/utils/html';
@@ -228,6 +229,7 @@ export default function ProductScreen() {
       .then((value) => {
         if (!active) return;
         setProduct(value);
+        void rememberRecentlyViewedProduct(value.id);
         void trackEvent({
           name: 'view_item',
           currency: 'BRL',
