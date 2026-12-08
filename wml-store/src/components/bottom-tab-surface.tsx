@@ -24,9 +24,9 @@ export default function BottomTabSurface({
     const borderRadius = StyleSheet.flatten(style)?.borderRadius ?? 0;
     return (
       <View style={style}>
-        <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { borderRadius, overflow: 'hidden' }]}>
-          <AndroidTabBlur blurTarget={blurTarget} style={StyleSheet.absoluteFillObject} />
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: tintColor }]} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: 'hidden' }]}>
+          <AndroidTabBlur blurTarget={blurTarget} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: tintColor }]} />
         </View>
         {children}
       </View>
