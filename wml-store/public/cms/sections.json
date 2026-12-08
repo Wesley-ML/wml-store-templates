@@ -2068,6 +2068,14 @@
 			"description": "Define as cores, a borda e os itens da barra inferior do aplicativo. Use valores hexadecimais no formato #RRGGBB.",
 			"type": "object",
 			"properties": {
+				"visualStyle": {
+					"title": "Estilo visual da barra",
+					"description": "O estilo Vidro usa Liquid Glass no iOS compatível e blur translúcido no Android 12 ou superior. Em versões sem suporte, o app usa o estilo Padrão.",
+					"type": "string",
+					"enum": ["standard", "glass"],
+					"enumNames": ["Padrão", "Vidro (iOS / Android 12+)"],
+					"default": "standard"
+				},
 				"backgroundColor": {
 					"title": "Cor do fundo",
 					"type": "string",

@@ -1,4 +1,5 @@
 export type BottomTabSettings = {
+  visualStyle: 'standard' | 'glass';
   backgroundColor: string;
   backgroundOpacity: number;
   borderColor: string;
@@ -29,6 +30,7 @@ export type BottomTabSettings = {
 };
 
 export const DEFAULT_BOTTOM_TAB_SETTINGS: BottomTabSettings = {
+  visualStyle: 'standard',
   backgroundColor: '#7D7D7D',
   backgroundOpacity: 0.78,
   borderColor: '#FFFFFF',
@@ -130,6 +132,11 @@ function readBorderWidth(source: Record<string, unknown>, key: string, fallback:
   return Math.min(8, Math.max(0, Math.round(width)));
 }
 
+function readVisualStyle(source: Record<string, unknown>, key: string, fallback: BottomTabSettings['visualStyle']) {
+  const value = source[key];
+  return value === 'standard' || value === 'glass' ? value : fallback;
+}
+
 function readItemLabel(source: Record<string, unknown>, itemKey: string, legacyKey: string, fallback: string) {
   const item = asRecord(source[itemKey]);
   const legacyValue = readLabel(source, legacyKey, fallback);
@@ -174,6 +181,7 @@ export function readBottomTabSettings(value: unknown): BottomTabSettings {
   const source = sourceFrom(value);
 
   return {
+    visualStyle: readVisualStyle(source, 'visualStyle', DEFAULT_BOTTOM_TAB_SETTINGS.visualStyle),
     backgroundColor: readColor(source, 'backgroundColor', DEFAULT_BOTTOM_TAB_SETTINGS.backgroundColor),
     backgroundOpacity: readOpacity(source, 'backgroundOpacity', DEFAULT_BOTTOM_TAB_SETTINGS.backgroundOpacity),
     borderColor: readColor(source, 'borderColor', DEFAULT_BOTTOM_TAB_SETTINGS.borderColor),

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getBottomTabItems, withOpacity } from '@/config/bottom-tab';
 import { Spacing } from '@/constants/theme';
 import { useTabBar } from '@/context/tab-bar-context';
+import BottomTabSurface from './bottom-tab-surface';
 import { CartCountBadge, useCartItemCount } from './cart-icon-button';
 import CategoryGridIcon from './icons/CategoryGridIcon';
 import HeartIcon from './icons/HeartIcon';
@@ -18,7 +19,7 @@ export default function GlobalTabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { hidden, setHidden, showOnCheckout, bottomTabSettings } = useTabBar();
+  const { hidden, setHidden, showOnCheckout, bottomTabSettings, blurTarget } = useTabBar();
   const items = getBottomTabItems(bottomTabSettings);
   const cartCount = useCartItemCount();
   // The assistant owns the full bottom area for its composer. Rendering the
@@ -33,7 +34,12 @@ export default function GlobalTabBar() {
 
   return (
     <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, Spacing.two) }, hidden && styles.hidden]}>
-      <View style={[styles.inner, { backgroundColor: withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity), borderColor: bottomTabSettings.borderColor, borderWidth: bottomTabSettings.borderWidth }]}>
+      <BottomTabSurface
+        visualStyle={hidden ? 'standard' : bottomTabSettings.visualStyle}
+        tintColor={withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity)}
+        style={[styles.inner, { borderColor: bottomTabSettings.borderColor, borderWidth: bottomTabSettings.borderWidth }]}
+        fallbackStyle={{ backgroundColor: withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity) }}
+        blurTarget={blurTarget}>
         {items.map((item) => {
           const active = item.path === '/(tabs)' ? pathname === '/' || pathname === '/(tabs)' : pathname.startsWith(item.path);
           const iconColor = active ? bottomTabSettings.activeIconColor : bottomTabSettings.inactiveIconColor;
@@ -51,7 +57,7 @@ export default function GlobalTabBar() {
             </Pressable>
           );
         })}
-      </View>
+      </BottomTabSurface>
     </View>
   );
 }

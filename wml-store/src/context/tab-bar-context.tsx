@@ -1,8 +1,10 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type RefObject } from 'react';
+import type { View } from 'react-native';
 
 import { DEFAULT_BOTTOM_TAB_SETTINGS, type BottomTabSettings } from '@/config/bottom-tab';
 
 type TabBarContextValue = {
+  blurTarget: RefObject<View | null> | null;
   hidden: boolean;
   setHidden: (hidden: boolean) => void;
   showOnCheckout: boolean;
@@ -11,6 +13,7 @@ type TabBarContextValue = {
 };
 
 export const TabBarContext = createContext<TabBarContextValue>({
+  blurTarget: null,
   hidden: false,
   setHidden: () => undefined,
   showOnCheckout: false,

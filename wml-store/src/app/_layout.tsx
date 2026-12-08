@@ -1,6 +1,7 @@
 import { Montserrat_300Light, Montserrat_400Regular, Montserrat_500Medium, Montserrat_600SemiBold, Montserrat_700Bold, useFonts } from '@expo-google-fonts/montserrat';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as RouterThemeProvider, usePathname, useRouter } from 'expo-router';
-import { Alert, Linking } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
+import { Alert, Linking, type View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DEFAULT_BOTTOM_TAB_SETTINGS } from '@/config/bottom-tab';
 import { ThemePreferenceProvider, useAppTheme } from '@/context/theme-context';
@@ -25,6 +26,7 @@ function AppLayout() {
   const [hidden, setHidden] = useState(false);
   const [showOnCheckout, setShowOnCheckout] = useState(false);
   const [bottomTabSettings, setBottomTabSettings] = useState(DEFAULT_BOTTOM_TAB_SETTINGS);
+  const bottomTabBlurTarget = useRef<View | null>(null);
   // Font loading must not block the first native frame or leave the dev client behind the splash.
   useFonts({
     Montserrat_300Light,
@@ -58,27 +60,29 @@ function AppLayout() {
   }, []);
 
   return (
-    <TabBarContext.Provider value={{ hidden, setHidden, showOnCheckout, setShowOnCheckout, bottomTabSettings }}>
+    <TabBarContext.Provider value={{ hidden, setHidden, showOnCheckout, setShowOnCheckout, bottomTabSettings, blurTarget: bottomTabBlurTarget }}>
       <RouterThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <SessionExpiryBootstrap />
         <NotificationBootstrap />
-        <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="search" options={{ headerShown: false }} />
-        <Stack.Screen name="assistant" options={{ headerShown: false }} />
-        <Stack.Screen name="favorites" options={{ headerShown: false }} />
-        <Stack.Screen name="account" options={{ headerShown: false }} />
-        <Stack.Screen name="product/[productId]" options={{ headerShown: false }} />
-        <Stack.Screen name="page/[slug]" options={{ headerShown: false }} />
-        <Stack.Screen name="checkout" options={{ headerShown: false }} />
-        <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />
-        <Stack.Screen name="coupons" options={{ headerShown: false }} />
-        <Stack.Screen name="returns" options={{ headerShown: false }} />
-        <Stack.Screen name="stores" options={{ headerShown: false }} />
-        <Stack.Screen name="orders" options={{ headerShown: false }} />
-        <Stack.Screen name="orders/[id]" options={{ headerShown: false }} />
-        </Stack>
+        <BlurTargetView ref={bottomTabBlurTarget} style={{ flex: 1 }}>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="search" options={{ headerShown: false }} />
+            <Stack.Screen name="assistant" options={{ headerShown: false }} />
+            <Stack.Screen name="favorites" options={{ headerShown: false }} />
+            <Stack.Screen name="account" options={{ headerShown: false }} />
+            <Stack.Screen name="product/[productId]" options={{ headerShown: false }} />
+            <Stack.Screen name="page/[slug]" options={{ headerShown: false }} />
+            <Stack.Screen name="checkout" options={{ headerShown: false }} />
+            <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />
+            <Stack.Screen name="coupons" options={{ headerShown: false }} />
+            <Stack.Screen name="returns" options={{ headerShown: false }} />
+            <Stack.Screen name="stores" options={{ headerShown: false }} />
+            <Stack.Screen name="orders" options={{ headerShown: false }} />
+            <Stack.Screen name="orders/[id]" options={{ headerShown: false }} />
+          </Stack>
+        </BlurTargetView>
         <GlobalTabBar />
       </RouterThemeProvider>
     </TabBarContext.Provider>
