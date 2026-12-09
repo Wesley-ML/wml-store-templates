@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View, type ViewToken } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import { resolvePageTheme, resolvePageThemeColors } from '@/services/cms-page-th
 import { isFavorite } from '@/services/favorites';
 import { clearRecentSearches as clearStoredRecentSearches, getRecentSearches, removeRecentSearch, saveRecentSearch } from '@/services/recent-searches';
 import { rememberRecentlyViewedProduct } from '@/services/recently-viewed-products';
+import { getSearchShelfModeForVisit, type SearchShelfMode } from '@/services/search-shelf-mode';
 import { trackEvent } from '@/services/telemetry';
 import { abortSpeechRecognition, isSpeechRecognitionAvailable, isSpeechRecognitionModuleInstalled, requestSpeechRecognitionPermissions, startSpeechRecognition, stopSpeechRecognition, subscribeSpeechRecognitionEvent, type VoiceRecognitionErrorEvent, type VoiceRecognitionResultEvent } from '@/services/speech-recognition';
 
@@ -138,6 +139,7 @@ type ListingResolution = {
 
 export default function SearchScreen() {
   const router = useRouter();
+  const isSearchFocused = useIsFocused();
   const { colorScheme } = useAppTheme();
   const onScroll = useTabBarScroll();
   const { q, facets: facetsParam, sort: sortParam, title: titleParam, collectionCatalogTitle: collectionCatalogTitleParam } = useLocalSearchParams<{ q?: string; facets?: string; sort?: string; title?: string; collectionCatalogTitle?: string }>();
@@ -169,10 +171,13 @@ export default function SearchScreen() {
   const [cmsPopularTerms, setCmsPopularTerms] = useState<string[] | null>(null);
   const [searchCmsPage, setSearchCmsPage] = useState<CmsPage | null>(null);
   const [searchCmsLoaded, setSearchCmsLoaded] = useState(false);
+  const [searchShelfMode, setSearchShelfMode] = useState<SearchShelfMode>('recently-viewed');
+  const shelfModeSelectedForFocusRef = useRef(false);
   const [listingResolution, setListingResolution] = useState<ListingResolution | null>(null);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isStartingVoiceSearch, setIsStartingVoiceSearch] = useState(false);
+
   const activeFacets = mergeFacets(contextFacets, selectedFacets);
   const facetSignature = JSON.stringify(selectedFacets);
   const productRows = useMemo(() => buildProductGridRows(products), [products]);
@@ -196,10 +201,25 @@ export default function SearchScreen() {
     if (!firstVisibleProduct?.id) return;
 
     trackedPlpKeyRef.current = context.key;
-    void rememberRecentlyViewedProduct(firstVisibleProduct.id);
+    void rememberRecentlyViewedProduct(firstVisibleProduct.id, 'plp');
   }).current;
   const popularTerms = cmsPopularTerms?.length ? cmsPopularTerms : DEFAULT_POPULAR_SEARCH_TERMS;
   const showSearchCms = searchOpen && !activeQuery && activeFacets.length === 0;
+  useEffect(() => {
+    if (!isSearchFocused) {
+      shelfModeSelectedForFocusRef.current = false;
+      return;
+    }
+    if (!showSearchCms || shelfModeSelectedForFocusRef.current) return;
+
+    shelfModeSelectedForFocusRef.current = true;
+    let active = true;
+    void getSearchShelfModeForVisit().then((mode) => {
+      if (active) setSearchShelfMode(mode);
+    });
+    return () => { active = false; };
+  }, [isSearchFocused, showSearchCms]);
+
   const isCollectionListing = activeFacets.some((facet) => facet.key.trim().toLowerCase() === 'productclusterids');
   const displayListingTitle = listingTitle || activeQuery || (isCollectionListing && loading ? '' : 'Produtos');
   const showRecentSearches = searchOpen && searchFieldFocused && !term.trim() && recentSearches.length > 0;
@@ -633,7 +653,7 @@ export default function SearchScreen() {
               )}
 
               {showSearchCms && searchCmsPage?.sections.map((section, index) => (
-                <CmsSectionView key={`${section.name}-${index}`} section={section} searchPresentation />
+                <CmsSectionView key={`${section.name}-${index}`} section={section} searchPresentation searchShelfMode={searchShelfMode} />
               ))}
 
               {(!!activeQuery || activeFacets.length > 0) && (

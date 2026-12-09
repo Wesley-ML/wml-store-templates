@@ -229,7 +229,7 @@ export default function ProductScreen() {
       .then((value) => {
         if (!active) return;
         setProduct(value);
-        void rememberRecentlyViewedProduct(value.id);
+        void rememberRecentlyViewedProduct(value.id, 'pdp');
         void trackEvent({
           name: 'view_item',
           currency: 'BRL',

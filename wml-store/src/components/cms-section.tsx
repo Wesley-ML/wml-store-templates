@@ -35,10 +35,12 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 import { ProductCollectionCarousel } from './product-collection-carousel';
 import { RecentlyViewedProductShelf } from './recently-viewed-product-shelf';
+import { ProductRecommendationShelf } from './product-recommendation-shelf';
 import { WiddeHomeVideoCarousel } from './widde-home-video-carousel';
 import { styles } from './cms-section.styles';
 import { usePageTheme } from '@/context/page-theme-context';
 import { useTheme } from '@/hooks/use-theme';
+import type { SearchShelfMode } from '@/services/search-shelf-mode';
 
 type Props = {
   section: CmsSection;
@@ -47,6 +49,7 @@ type Props = {
   isHome?: boolean;
   isCategoryScreen?: boolean;
   searchPresentation?: boolean;
+  searchShelfMode?: SearchShelfMode;
   categoryBackground?: CategoryBackgroundConfig;
   showCategoryParentHeader?: boolean;
   helloBarTopInset?: number;
@@ -77,6 +80,12 @@ function isRecentlyViewedShelfTitle(data: Record<string, unknown>) {
 
 function isSearchRecentlyViewedShelf(data: Record<string, unknown>, searchPresentation: boolean) {
   return searchPresentation && isRecentlyViewedShelfTitle(data);
+}
+
+function SearchRecentProductsShelf({ mode = 'recently-viewed' }: { mode?: SearchShelfMode }) {
+  return mode === 'recommendations'
+    ? <ProductRecommendationShelf />
+    : <RecentlyViewedProductShelf />;
 }
 
 type BannerDisplayMode = 'SliderHero' | 'SingleBanner' | 'BannerList' | 'RoundedBannerList' | 'GridList' | 'FitOnScreen';
@@ -586,9 +595,9 @@ function StreamShopBanner({ data }: { data: Record<string, unknown> }) {
   return <ThemedView style={[styles.section, styles.streamShopSection]}><ThemedText type="subtitle">{text(data.title) || 'Ao vivo'}</ThemedText><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.contentRow}>{content.map((item, index) => { const value = item && typeof item === 'object' ? item as Record<string, unknown> : {}; return <ContentCard key={index} title={text(value.title)} description={text(value.description)} imageUrl={text(value.imageUrl) || text(value.thumbnail) || text(value.image)} action={value.action as { type?: string; value?: string } | undefined} />; })}</ScrollView></ThemedView>;
 }
 
-function ProductTiles({ data, isHome = false, searchPresentation = false }: { data: Record<string, unknown>; isHome?: boolean; searchPresentation?: boolean }) {
+function ProductTiles({ data, isHome = false, searchPresentation = false, searchShelfMode }: { data: Record<string, unknown>; isHome?: boolean; searchPresentation?: boolean; searchShelfMode?: SearchShelfMode }) {
   if (isSearchRecentlyViewedShelf(data, searchPresentation)) {
-    return <View style={styles.tileStack}><RecentlyViewedProductShelf /></View>;
+    return <View style={styles.tileStack}><SearchRecentProductsShelf mode={searchShelfMode} /></View>;
   }
 
   const shelves = Array.isArray(data.shelves) ? data.shelves.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object')) : [];
@@ -596,7 +605,7 @@ function ProductTiles({ data, isHome = false, searchPresentation = false }: { da
     <View style={styles.tileStack}>
       {shelves.length
         ? shelves.map((shelf, index) => isSearchRecentlyViewedShelf(shelf, searchPresentation)
-          ? <RecentlyViewedProductShelf key={index} />
+          ? <SearchRecentProductsShelf key={index} mode={searchShelfMode} />
           : <ProductShelf key={index} data={shelf} isHome={isHome} searchPresentation={searchPresentation} />)
         : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />}
     </View>
@@ -954,7 +963,7 @@ function CategoryGroup({
   );
 }
 
-export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl, isHome = false, isCategoryScreen = false, searchPresentation = false, categoryBackground, showCategoryParentHeader = true, helloBarTopInset = 0, onHelloBarLayout }: Props) {
+export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl, isHome = false, isCategoryScreen = false, searchPresentation = false, searchShelfMode, categoryBackground, showCategoryParentHeader = true, helloBarTopInset = 0, onHelloBarLayout }: Props) {
   const router = useRouter();
   const pageTheme = usePageTheme();
   const theme = useTheme();
@@ -1327,24 +1336,24 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
 
   if (section.name === 'ProductShelf') {
     return isSearchRecentlyViewedShelf
-      ? <RecentlyViewedProductShelf />
+      ? <SearchRecentProductsShelf mode={searchShelfMode} />
       : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
   }
 
   if (section.name === 'HighlightedProductShelf') {
     return isSearchRecentlyViewedShelf
-      ? <RecentlyViewedProductShelf />
+      ? <SearchRecentProductsShelf mode={searchShelfMode} />
       : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
   }
 
   if (section.name === 'ProductInfiniteScroll') return <ProductListingSection data={data} />;
   if (section.name === 'LastSeenProducts') {
     return isSearchRecentlyViewedShelf
-      ? <RecentlyViewedProductShelf />
+      ? <SearchRecentProductsShelf mode={searchShelfMode} />
       : <ProductShelf data={data} isHome={isHome} searchPresentation={searchPresentation} />;
   }
 
-  if (section.name === 'ProductTiles') return <ProductTiles data={data} isHome={isHome} searchPresentation={searchPresentation} />;
+  if (section.name === 'ProductTiles') return <ProductTiles data={data} isHome={isHome} searchPresentation={searchPresentation} searchShelfMode={searchShelfMode} />;
   if (section.name === 'ProductCollectionCarousel') return isHome ? <ProductCollectionCarousel data={data} /> : null;
   if (section.name === 'WiddeHomeVideoCarousel') return isHome ? <WiddeHomeVideoCarousel data={data} /> : null;
   if (section.name === 'StreamShopBanner') return <StreamShopBanner data={data} />;

@@ -153,7 +153,7 @@ function trackAddedCartItem(orderForm: OrderForm, itemId: string, sellerId: stri
   const item = orderForm.items.find((cartItem) => cartItem.id === itemId && cartItem.seller === sellerId);
   if (!item) return;
 
-  void rememberRecentlyViewedProduct(item.productId);
+  void rememberRecentlyViewedProduct(item.productId, 'cart');
 
   void trackEvent({
     name: 'add_to_cart',
