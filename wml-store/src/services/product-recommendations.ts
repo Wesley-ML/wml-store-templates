@@ -9,33 +9,30 @@ type VtexRecommendationResponse = {
   errors?: Array<{ message?: string }>;
 };
 
-const PRODUCT_VIEW_RECOMMENDATIONS_QUERY = `
-  query ProductViewRecommendations($identifier: ProductUniqueIdentifier!, $type: CrossSelingInputEnum!) {
-    productRecommendations(identifier: $identifier, type: $type) @context(provider: "vtex.search-graphql") {
+function productViewRecommendationsQuery(productId: string) {
+  return `
+  query ProductViewRecommendations {
+    productRecommendations(
+      identifier: { field: id, value: ${JSON.stringify(productId)} }
+      type: view
+    ) @context(provider: "vtex.search-graphql") {
       productId
     }
   }
 `;
+}
 
 export async function getWhoSawAlsoSawProductIds(productId: string): Promise<string[]> {
   const normalizedId = productId.trim();
   if (!normalizedId) return [];
 
-  const endpoint = new URL('/_v/segment/graphql/v1', storeConfig.vtexBaseUrl);
-  endpoint.searchParams.set('workspace', 'master');
-  endpoint.searchParams.set('domain', 'store');
-  endpoint.searchParams.set('locale', 'pt-BR');
+  const endpoint = new URL('/api/io/_v/private/graphql/v1', storeConfig.vtexBaseUrl);
 
   const response = await getJson<VtexRecommendationResponse>(endpoint.toString(), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      operationName: 'ProductViewRecommendations',
-      query: PRODUCT_VIEW_RECOMMENDATIONS_QUERY,
-      variables: {
-        identifier: { field: 'id', value: normalizedId },
-        type: 'view',
-      },
+      query: productViewRecommendationsQuery(normalizedId),
     }),
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { usePageTheme } from '@/context/page-theme-context';
@@ -41,6 +41,7 @@ export function ProductCarousel({
   const pageTheme = usePageTheme();
   const theme = useTheme();
   const dark = pageTheme.isDark;
+  const productListRef = useRef<FlatList<Product>>(null);
   const isHome = variant === 'home';
   const [activeIndex, setActiveIndex] = useState(0);
   const cardWidth = productCarouselCardWidth(screenWidth);
@@ -55,6 +56,7 @@ export function ProductCarousel({
 
   useEffect(() => {
     setActiveIndex(0);
+    productListRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [productSignature]);
 
   function updateActiveIndex(offset: number) {
@@ -63,9 +65,19 @@ export function ProductCarousel({
     setActiveIndex(Math.max(0, Math.min(index, products.length - 1)));
   }
 
+  function scrollToProduct(index: number) {
+    const safeIndex = Math.max(0, Math.min(index, products.length - 1));
+    setActiveIndex(safeIndex);
+    productListRef.current?.scrollToOffset({
+      offset: safeIndex * (cardWidth + PRODUCT_CAROUSEL_GAP),
+      animated: true,
+    });
+  }
+
   return (
     <>
       <FlatList
+        ref={productListRef}
         data={products}
         horizontal
         nestedScrollEnabled={nestedScrollEnabled}
@@ -98,6 +110,7 @@ export function ProductCarousel({
           inactiveColor={dark ? theme.border : '#b9b4ae'}
           accessibilityLabel={`Produto ${Math.min(activeIndex + 1, products.length)} de ${products.length}`}
           style={[styles.pagination, isHome && styles.homePagination]}
+          onDotPress={scrollToProduct}
         />
       )}
     </>
