@@ -2070,10 +2070,10 @@
 			"properties": {
 				"visualStyle": {
 					"title": "Estilo visual da barra",
-					"description": "O estilo Vidro usa Liquid Glass no iOS compatível e blur translúcido no Android 12 ou superior. Em versões sem suporte, o app usa o estilo Padrão.",
+					"description": "Padrão mantém o fundo configurado. Vidro/blur usa Liquid Glass no iOS compatível, blur no Android 12 ou superior e backdrop-filter na web; versões sem suporte mantêm o fundo translúcido configurado.",
 					"type": "string",
 					"enum": ["standard", "glass"],
-					"enumNames": ["Padrão", "Vidro (iOS / Android 12+)"],
+					"enumNames": ["Padrão", "Vidro / blur"],
 					"default": "standard"
 				},
 				"backgroundColor": {

@@ -203,6 +203,27 @@ valor prevalece sobre `Preencher tela toda` enquanto a altura personalizada
 estiver ativa. A imagem cobre a área configurada e pode ser cortada para
 preenchê-la. Desmarque ambos os campos para usar a proporção original da imagem.
 
+## Aparência do header da Home
+
+No documento singleton `home`, o grupo `Cabeçalho` oferece a opção **Estilo do
+header**: `Padrão branco` mantém o fundo branco opaco ao rolar; `Vidro com blur`
+ativa o fundo branco translúcido e o blur de 10 px. A opção vale para o header
+da Home quando a página rola. Sobre o banner no topo, o comportamento
+transparente atual continua igual. Se a configuração não estiver preenchida,
+o app usa `Padrão branco`.
+
+O valor publicado é lido de `settings.homeHeader.visualStyle`:
+
+```json
+{
+  "settings": {
+    "homeHeader": {
+      "visualStyle": "glass"
+    }
+  }
+}
+```
+
 ## Configuração da BottomTab
 
 O tipo singleton `appSettings` representa as configurações globais do aplicativo. Crie o documento `bottom-bar-settings` e adicione a seção `BottomTabSettings` com os valores de cor e as configurações de cada item:
@@ -252,7 +273,7 @@ O tipo singleton `appSettings` representa as configurações globais do aplicati
 
 `borderWidth` aceita valores de 0 a 8. O valor `0` mantém a aparência atual sem borda; para exibir uma borda, informe a cor em `borderColor` e uma espessura maior que zero.
 
-`visualStyle` pode ser `standard` para manter o estilo configurável atual ou `glass` para usar o efeito de vidro. Em iPhones compatíveis, o app usa o Liquid Glass nativo da Apple. No Android 12 ou superior, usa um blur translúcido; em versões anteriores, web ou versões do iOS sem suporte ao efeito nativo, mantém o fundo translúcido configurado pelas cores e opacidade.
+`visualStyle` pode ser `standard` para manter o estilo atual configurável ou `glass` para selecionar **Vidro / blur** no Headless CMS. Em iPhones compatíveis, o app usa o Liquid Glass nativo da Apple; no Android 12 ou superior e na web, aplica blur. Em versões sem suporte nativo, mantém o fundo translúcido configurado por `backgroundColor` e `backgroundOpacity`.
 
 Cada item da BottomTab possui três campos juntos: `enabled` controla a exibição, `order` define a posição e `label` define o nome mostrado. As posições devem ser números de 1 a 5; use cada número uma única vez para evitar empate. Por exemplo, para colocar Favoritos primeiro, use `favorites.order: 1` e mova o Home para outra posição.
 

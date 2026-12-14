@@ -40,6 +40,28 @@
             }
           }
         ]
+      },
+      {
+        "name": "Cabeçalho",
+        "configurations": [
+          {
+            "name": "homeHeader",
+            "schema": {
+              "title": "Aparência do header ao rolar",
+              "description": "Escolhe o visual do header da Home depois que a página começa a rolar. No topo sobre o banner, o comportamento transparente atual é mantido.",
+              "type": "object",
+              "properties": {
+                "visualStyle": {
+                  "title": "Estilo do header",
+                  "type": "string",
+                  "enum": ["standard", "glass"],
+                  "enumNames": ["Padrão branco", "Vidro com blur"],
+                  "default": "standard"
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
