@@ -56,6 +56,19 @@ fundo. Valores inválidos são descartados e não alteram o tema padrão.
 O tema é aplicado somente à página que o CMS configurou. Um documento sem tema
 ou com valor inválido continua usando `default`, sem alterar as demais telas.
 
+## Aparência do header na Home
+
+No tipo `Home`, o grupo `Cabeçalho` permite escolher como o header fica depois
+que a página começa a rolar. A configuração é lida de
+`tema.homeHeader.visualStyle`, com fallback para `settings.homeHeader.visualStyle`:
+
+- `standard` (`Padrão branco`): mantém o fundo branco atual;
+- `glass` (`Vidro com blur`): usa branco translúcido com desfoque de 10 px.
+
+A escolha vale somente para a Home. Sobre o banner, no topo da página, o header
+continua transparente como antes. Se a configuração estiver ausente ou inválida,
+o app usa `Padrão branco`.
+
 ## Termos em alta na busca
 
 No tipo de página `Busca`, configure o campo `Termos em alta` para controlar os
