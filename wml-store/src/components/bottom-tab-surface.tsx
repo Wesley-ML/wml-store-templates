@@ -5,11 +5,6 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import type { BottomTabSettings } from '@/config/bottom-tab';
 import AndroidTabBlur from './android-tab-blur';
 
-const webGlassStyle = {
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-} as unknown as ViewStyle;
-
 export default function BottomTabSurface({
   children,
   visualStyle,
@@ -36,10 +31,6 @@ export default function BottomTabSurface({
         {children}
       </View>
     );
-  }
-
-  if (visualStyle === 'glass' && Platform.OS === 'web') {
-    return <View style={[style, fallbackStyle, webGlassStyle]}>{children}</View>;
   }
 
   if (canUseGlassSurface(visualStyle)) {
