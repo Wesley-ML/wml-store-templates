@@ -1,6 +1,7 @@
 import { usePathname, useRouter } from 'expo-router';
+import { BlurView } from 'expo-blur';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getBottomTabItems, withOpacity } from '@/config/bottom-tab';
@@ -48,12 +49,35 @@ export default function GlobalTabBar() {
           const textColor = glassAppearance
             ? glassReadableColor(active ? bottomTabSettings.activeTextColor : bottomTabSettings.inactiveTextColor, active ? '#0A0A0A' : '#555555')
             : active ? bottomTabSettings.activeTextColor : bottomTabSettings.inactiveTextColor;
-          const activeBackgroundColor = glassAppearance
-            ? glassReadableColor(bottomTabSettings.activeBackgroundColor, '#0A0A0A')
-            : bottomTabSettings.activeBackgroundColor;
+          const activeBackgroundColor = bottomTabSettings.activeBackgroundColor;
+          const activeBackgroundOpacity = glassAppearance && isWhiteColor(activeBackgroundColor)
+            ? Math.max(bottomTabSettings.activeBackgroundOpacity, 0.35)
+            : bottomTabSettings.activeBackgroundOpacity;
           return (
             <Pressable key={item.path} onPress={() => router.push(item.path)} style={styles.tabButton}>
-              <View style={[styles.tabButtonView, active && styles.selected, active && { backgroundColor: withOpacity(activeBackgroundColor, bottomTabSettings.activeBackgroundOpacity) }]}>
+              <View style={[
+                styles.tabButtonView,
+                active && styles.selected,
+                active && glassAppearance && styles.glassSelected,
+                active && !glassAppearance && { backgroundColor: withOpacity(activeBackgroundColor, activeBackgroundOpacity) },
+              ]}>
+                {active && glassAppearance && (
+                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.selectedGlassClip]}>
+                    {Platform.OS === 'web'
+                      ? <View style={[StyleSheet.absoluteFill, { backgroundColor: withOpacity(activeBackgroundColor, activeBackgroundOpacity), ...({ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as unknown as ViewStyle) }]} />
+                      : <BlurView
+                          blurTarget={Platform.OS === 'android' ? blurTarget ?? undefined : undefined}
+                          blurMethod="dimezisBlurViewSdk31Plus"
+                          intensity={50}
+                          tint="light"
+                          style={StyleSheet.absoluteFill}
+                        />}
+                    {Platform.OS !== 'web' && <View style={[StyleSheet.absoluteFill, { backgroundColor: withOpacity(activeBackgroundColor, activeBackgroundOpacity) }]} />}
+                  </View>
+                )}
+                {active && glassAppearance && (
+                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.selectedGlassBorder]} />
+                )}
                 {item.icon === 'home' && <HomeIcon color={iconColor} size={20} />}
                 {item.icon === 'category' && <CategoryGridIcon color={iconColor} size={20} />}
                 {item.icon === 'favorite' && <HeartIcon color={iconColor} size={23} />}
@@ -70,9 +94,14 @@ export default function GlobalTabBar() {
 }
 
 function glassReadableColor(color: string, fallback: string) {
-  return color.trim().toLowerCase() === '#fff' || color.trim().toLowerCase() === '#ffffff'
+  return isWhiteColor(color)
     ? fallback
     : color;
+}
+
+function isWhiteColor(color: string) {
+  const normalized = color.trim().toLowerCase();
+  return normalized === '#fff' || normalized === '#ffffff';
 }
 
 const styles = StyleSheet.create({
@@ -81,6 +110,9 @@ const styles = StyleSheet.create({
   tabButton: { flex: 1, minWidth: 0 },
   tabButtonView: { width: '100%', minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   selected: { borderRadius: 22 },
+  glassSelected: { overflow: 'hidden' },
+  selectedGlassClip: { borderRadius: 22, overflow: 'hidden' },
+  selectedGlassBorder: { borderRadius: 22, borderWidth: 1, borderColor: '#FFFFFF' },
   label: { width: '100%', flexShrink: 1, textAlign: 'center', fontSize: 9, lineHeight: 12, marginTop: 1 },
   bagIcon: { width: 22, height: 22, position: 'relative', alignItems: 'center', justifyContent: 'center' },
   hidden: { display: 'none' },
