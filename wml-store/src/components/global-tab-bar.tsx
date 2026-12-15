@@ -21,6 +21,7 @@ export default function GlobalTabBar() {
   const insets = useSafeAreaInsets();
   const { hidden, setHidden, showOnCheckout, bottomTabSettings, blurTarget } = useTabBar();
   const items = getBottomTabItems(bottomTabSettings);
+  const glassAppearance = !hidden && bottomTabSettings.visualStyle === 'glass';
   const cartCount = useCartItemCount();
   // The assistant owns the full bottom area for its composer. Rendering the
   // global bar there would overlap the input even when the screen requests it
@@ -36,17 +37,23 @@ export default function GlobalTabBar() {
     <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, Spacing.two) }, hidden && styles.hidden]}>
       <BottomTabSurface
         visualStyle={hidden ? 'standard' : bottomTabSettings.visualStyle}
-        tintColor={withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity)}
         style={[styles.inner, { borderColor: bottomTabSettings.borderColor, borderWidth: bottomTabSettings.borderWidth }]}
         fallbackStyle={{ backgroundColor: withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity) }}
         blurTarget={blurTarget}>
         {items.map((item) => {
           const active = item.path === '/(tabs)' ? pathname === '/' || pathname === '/(tabs)' : pathname.startsWith(item.path);
-          const iconColor = active ? bottomTabSettings.activeIconColor : bottomTabSettings.inactiveIconColor;
-          const textColor = active ? bottomTabSettings.activeTextColor : bottomTabSettings.inactiveTextColor;
+          const iconColor = glassAppearance
+            ? glassReadableColor(active ? bottomTabSettings.activeIconColor : bottomTabSettings.inactiveIconColor, active ? '#0A0A0A' : '#555555')
+            : active ? bottomTabSettings.activeIconColor : bottomTabSettings.inactiveIconColor;
+          const textColor = glassAppearance
+            ? glassReadableColor(active ? bottomTabSettings.activeTextColor : bottomTabSettings.inactiveTextColor, active ? '#0A0A0A' : '#555555')
+            : active ? bottomTabSettings.activeTextColor : bottomTabSettings.inactiveTextColor;
+          const activeBackgroundColor = glassAppearance
+            ? glassReadableColor(bottomTabSettings.activeBackgroundColor, '#0A0A0A')
+            : bottomTabSettings.activeBackgroundColor;
           return (
             <Pressable key={item.path} onPress={() => router.push(item.path)} style={styles.tabButton}>
-              <View style={[styles.tabButtonView, active && styles.selected, active && { backgroundColor: withOpacity(bottomTabSettings.activeBackgroundColor, bottomTabSettings.activeBackgroundOpacity) }]}>
+              <View style={[styles.tabButtonView, active && styles.selected, active && { backgroundColor: withOpacity(activeBackgroundColor, bottomTabSettings.activeBackgroundOpacity) }]}>
                 {item.icon === 'home' && <HomeIcon color={iconColor} size={20} />}
                 {item.icon === 'category' && <CategoryGridIcon color={iconColor} size={20} />}
                 {item.icon === 'favorite' && <HeartIcon color={iconColor} size={23} />}
@@ -60,6 +67,12 @@ export default function GlobalTabBar() {
       </BottomTabSurface>
     </View>
   );
+}
+
+function glassReadableColor(color: string, fallback: string) {
+  return color.trim().toLowerCase() === '#fff' || color.trim().toLowerCase() === '#ffffff'
+    ? fallback
+    : color;
 }
 
 const styles = StyleSheet.create({
