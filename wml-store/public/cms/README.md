@@ -60,7 +60,8 @@ ou com valor inválido continua usando `default`, sem alterar as demais telas.
 
 No tipo `Home`, o grupo `Cabeçalho` permite escolher como o header fica depois
 que a página começa a rolar. A configuração é lida de
-`tema.homeHeader.visualStyle`, com fallback para `settings.homeHeader.visualStyle`:
+`cabeçalho.homeHeader.visualStyle`, com fallback para
+`settings.homeHeader.visualStyle` ou `tema.homeHeader.visualStyle`:
 
 - `standard` (`Padrão branco`): mantém o fundo branco atual;
 - `glass` (`Vidro com blur`): usa branco translúcido com desfoque de 10 px.

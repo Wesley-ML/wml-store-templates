@@ -8,6 +8,7 @@ import SearchIcon from '@/components/icons/SearchIcon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { readHomeHeaderVisualStyle } from '@/config/home-header';
 import { PageThemeProvider, usePageTheme } from '@/context/page-theme-context';
 import { TabBarContext } from '@/context/tab-bar-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,24 +47,6 @@ function isHeroSection(section?: CmsSection) {
   if (section?.name !== 'MultipleImageBanner') return false;
   const mode = typeof section.data?.mode === 'string' ? section.data.mode.trim() : '';
   return isHeroBannerMode(mode);
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
-}
-
-function resolveHomeHeaderVisualStyle(page: CmsPage | null): 'standard' | 'glass' {
-  if (!page) return 'standard';
-  const root = page as CmsPage & Record<string, unknown>;
-  const sources = [
-    asRecord(page.settings)?.homeHeader,
-    asRecord(page.tema)?.homeHeader,
-    root.homeHeader,
-  ];
-  const setting = sources.map(asRecord).find((value) => value?.visualStyle !== undefined);
-  return setting?.visualStyle === 'glass' ? 'glass' : 'standard';
 }
 
 export default function HomeScreen() {
@@ -126,7 +109,7 @@ function HomeScreenContent({ cmsPage, cmsLoading, cmsError }: { cmsPage: CmsPage
   const headerPaddingTop = firstSectionHelloBarIsVisible ? Math.max(0, insets.top - headerTop) : insets.top;
   const hasOverlayHeader = firstSectionIsHero || firstSectionHelloBarIsVisible;
   const transparentHeader = hasOverlayHeader && scrollY <= 8;
-  const headerVisualStyle = resolveHomeHeaderVisualStyle(cmsPage);
+  const headerVisualStyle = readHomeHeaderVisualStyle(cmsPage);
   const glassScrolledHeader = headerVisualStyle === 'glass' && scrollY > 8 && !transparentHeader;
   const glassHeaderIsDark = dark && !hasOverlayHeader;
   const headerForegroundColor = transparentHeader ? '#FFFFFF' : hasOverlayHeader ? '#000000' : theme.text;
