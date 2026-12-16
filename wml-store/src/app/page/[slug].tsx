@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BlurTargetView } from 'expo-blur';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CmsSectionView, getCategoryIconForPage, prefetchCategoryIcons } from '@/components/cms-section';
@@ -124,19 +125,24 @@ function CmsPageContent({ page, slug, loading, error, isCategoryPage, categoryBa
   const pageTheme = usePageTheme();
   const theme = pageTheme.palette;
   const onScroll = useTabBarScroll();
+  const surfaceBlurTarget = useRef<View | null>(null);
   const classicCategoryPage = isCategoryPage && categoryBackground.categoryMenuStyle === 'classic';
   const backgroundColors = isCategoryPage && !pageTheme.isDark
     ? categoryBackground.surfaceColors
     : [theme.background, theme.background, theme.background] as const;
 
   return (
-    <LinearGradient
-      colors={backgroundColors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.container}>
+    <View style={styles.container}>
+      <BlurTargetView ref={surfaceBlurTarget} pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <LinearGradient
+          colors={backgroundColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </BlurTargetView>
       {isCategoryPage ? (
-        <CategoryBackground config={categoryBackground} style={styles.backgroundRoot}>
+        <CategoryBackground config={categoryBackground} fallbackBlurTarget={surfaceBlurTarget} style={styles.backgroundRoot}>
           <SafeAreaView style={styles.safeArea}>
             <ScreenHeader back={false} />
             <CategoryPageContent
@@ -169,7 +175,7 @@ function CmsPageContent({ page, slug, loading, error, isCategoryPage, categoryBa
           />
         </SafeAreaView>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 

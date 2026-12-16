@@ -1,8 +1,8 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRef, type PropsWithChildren } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { createContext, useContext, useRef, type PropsWithChildren, type RefObject } from 'react';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { categorySurfaceColors } from './cms-section.styles';
 import type { CmsPage } from '@/services/cms';
@@ -30,6 +30,11 @@ const defaultCategoryBackgroundConfig: CategoryBackgroundConfig = {
   overlayOpacity: 0.72,
   blurIntensity: 60,
 };
+
+const CategoryBackgroundBlurContext = createContext<{
+  targetRef: RefObject<View | null> | null;
+  enabled: boolean;
+}>({ targetRef: null, enabled: false });
 
 const hexColorPattern = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const functionColorPattern = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)$/i;
@@ -169,6 +174,10 @@ export function categoryBackgroundIsActive(config: CategoryBackgroundConfig) {
   return config.categoryMenuStyle !== 'classic' && config.enabled && Boolean(config.backgroundImage);
 }
 
+export function categoryGlassEffectIsActive(config: CategoryBackgroundConfig) {
+  return config.categoryMenuStyle !== 'classic';
+}
+
 function configFields(value: unknown) {
   const source = record(value);
   return source ? record(source.categoryBackground) ?? source : null;
@@ -185,25 +194,28 @@ export function getCategoryBackgroundConfig(
 
 type CategoryBackgroundProps = PropsWithChildren<{
   config: CategoryBackgroundConfig;
+  fallbackBlurTarget?: RefObject<View | null> | null;
   style?: StyleProp<ViewStyle>;
 }>;
 
-export function CategoryBackground({ config, style, children }: CategoryBackgroundProps) {
+export function CategoryBackground({ config, fallbackBlurTarget, style, children }: CategoryBackgroundProps) {
+  const parentBlurContext = useContext(CategoryBackgroundBlurContext);
   const targetRef = useRef<View | null>(null);
   const hasImage = categoryBackgroundIsActive(config);
+  const blurTargetRef = hasImage ? targetRef : fallbackBlurTarget ?? parentBlurContext.targetRef;
   const panelBackground = withOpacity(config.overlayColor, config.overlayOpacity);
 
   return (
     <View style={[styles.root, style]}>
-      <BlurTargetView ref={targetRef} style={styles.backgroundTarget}>
-        {hasImage && (
+      {hasImage && (
+        <BlurTargetView ref={targetRef} style={styles.backgroundTarget}>
           <Image
             source={{ uri: config.backgroundImage }}
             contentFit="cover"
             style={styles.backgroundImage}
           />
-        )}
-      </BlurTargetView>
+        </BlurTargetView>
+      )}
       {hasImage && config.overlayMode === 'blur' && (
         <BlurView
           pointerEvents="none"
@@ -224,7 +236,53 @@ export function CategoryBackground({ config, style, children }: CategoryBackgrou
           style={styles.fullOverlay}
         />
       )}
-      {children}
+      <CategoryBackgroundBlurContext.Provider value={{
+        targetRef: blurTargetRef,
+        enabled: categoryGlassEffectIsActive(config),
+      }}>
+        {children}
+      </CategoryBackgroundBlurContext.Provider>
+    </View>
+  );
+}
+
+export function CategoryGlassBackdrop({ borderRadius = 30 }: { borderRadius?: number }) {
+  const { targetRef, enabled } = useContext(CategoryBackgroundBlurContext);
+  if (!enabled) return null;
+
+  if (Platform.OS === 'web') {
+    return (
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            borderRadius,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: '#FFFFFF',
+            backgroundColor: 'rgba(255, 255, 255, 0.5)',
+            ...({ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as unknown as ViewStyle),
+          },
+        ]}
+      />
+    );
+  }
+
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: 'hidden' }]}>
+      {Platform.OS === 'android' && !targetRef ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.5)' }]} />
+      ) : (
+        <BlurView
+          blurTarget={Platform.OS === 'android' ? targetRef ?? undefined : undefined}
+          blurMethod="dimezisBlurViewSdk31Plus"
+          intensity={50}
+          tint="light"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, borderWidth: 1, borderColor: '#FFFFFF' }]} />
     </View>
   );
 }

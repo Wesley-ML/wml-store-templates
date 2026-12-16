@@ -1139,20 +1139,20 @@
 		"requiredScopes": [],
 		"schema": {
 			"title": "Fundo da área de categorias",
-			"description": "Escolha o layout padrão anterior ou o layout atual com imagem de fundo; no layout atual, configure também gradiente ou blur.",
+			"description": "Escolha o layout padrão anterior ou o layout com efeito de vidro. O efeito funciona com imagem ou com as cores de fundo configuradas abaixo.",
 			"type": "object",
 			"properties": {
 				"categoryMenuStyle": {
 					"title": "Estilo do menu de categorias",
-					"description": "Escolha o layout padrão ou o layout com imagem de fundo.",
+					"description": "Escolha o layout padrão ou o layout com efeito de vidro; a imagem de fundo é opcional.",
 					"type": "string",
 					"enum": ["classic", "imageBackground"],
-					"enumNames": ["Layout padrão", "Layout imagem de fundo"],
+					"enumNames": ["Layout padrão", "Layout vidro blur"],
 					"default": "imageBackground"
 				},
 				"enabled": {
 					"title": "Ativar imagem de fundo",
-					"description": "Usado no layout com imagem de fundo. Quando ativo e houver imagem, ela tem prioridade sobre as três cores de fallback.",
+					"description": "Quando ativo e houver imagem, ela será usada no fundo. Sem imagem, o app usa as três cores abaixo e mantém o efeito de vidro nas categorias.",
 					"type": "boolean",
 					"default": true
 				},
@@ -1173,7 +1173,7 @@
 				},
 				"surfaceColorStart": {
 					"title": "Cor de fundo 1",
-					"description": "Primeira cor do gradiente usado quando a imagem não estiver ativa.",
+					"description": "Primeira cor do fundo gradiente usado quando não houver imagem; aparece por trás do efeito de vidro.",
 					"type": "string",
 					"default": "#FFFFFF",
 					"pattern": "^(?:#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})|rgb\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*\\)|rgba\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*(?:0|1|0?\\.[0-9]+)\\s*\\))$",
@@ -1183,7 +1183,7 @@
 				},
 				"surfaceColorMiddle": {
 					"title": "Cor de fundo 2",
-					"description": "Segunda cor do gradiente usado quando a imagem não estiver ativa.",
+					"description": "Segunda cor do fundo gradiente usado quando não houver imagem; aparece por trás do efeito de vidro.",
 					"type": "string",
 					"default": "#FFFFFF",
 					"pattern": "^(?:#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})|rgb\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*\\)|rgba\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*(?:0|1|0?\\.[0-9]+)\\s*\\))$",
@@ -1193,7 +1193,7 @@
 				},
 				"surfaceColorEnd": {
 					"title": "Cor de fundo 3",
-					"description": "Terceira cor do gradiente usado quando a imagem não estiver ativa.",
+					"description": "Terceira cor do fundo gradiente usado quando não houver imagem; aparece por trás do efeito de vidro.",
 					"type": "string",
 					"default": "#FFFFFF",
 					"pattern": "^(?:#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})|rgb\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*\\)|rgba\\(\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*[0-9]{1,3}\\s*,\\s*(?:0|1|0?\\.[0-9]+)\\s*\\))$",

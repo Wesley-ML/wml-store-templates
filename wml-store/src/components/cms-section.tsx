@@ -17,7 +17,9 @@ import { BottomSheetHandle } from './bottom-sheet-handle';
 import {
   CategoryBackground,
   CategoryBackgroundPanel,
+  CategoryGlassBackdrop,
   categoryBackgroundIsActive,
+  categoryGlassEffectIsActive,
   categoryBackgroundDefaults,
   type CategoryBackgroundConfig,
 } from './category-background';
@@ -682,7 +684,7 @@ export function getCategoryIconForPage(page: CmsPage | null, slug?: string) {
   return '';
 }
 
-function CategorySwipeRow({ category, onPress, classicStyle, isSubcategory }: { category: Record<string, unknown>; onPress: () => void; classicStyle: boolean; isSubcategory: boolean }) {
+function CategorySwipeRow({ category, onPress, classicStyle, isSubcategory, glassBackground }: { category: Record<string, unknown>; onPress: () => void; classicStyle: boolean; isSubcategory: boolean; glassBackground: boolean }) {
   const title = text(category.title) || 'Categoria';
   const iconUrl = categoryIconUrl(category);
   const hasSubcategories = Array.isArray(category.subcategories) && category.subcategories.length > 0;
@@ -691,8 +693,9 @@ function CategorySwipeRow({ category, onPress, classicStyle, isSubcategory }: { 
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.categorySwipeRow, classicStyle && styles.categorySwipeRowClassic, pressed && styles.pressed]}>
-		<View style={styles.categorySwipeRowContent}>
+      style={({ pressed }) => [styles.categorySwipeRow, glassBackground && styles.categorySwipeRowGlass, classicStyle && styles.categorySwipeRowClassic, pressed && styles.pressed]}>
+      {glassBackground && <CategoryGlassBackdrop borderRadius={30} />}
+      <View style={styles.categorySwipeRowContent}>
           {!!iconUrl && <Image source={{ uri: iconUrl }} contentFit="contain" priority="high" cachePolicy="memory-disk" style={styles.categorySwipeRowIcon} />}
           <ThemedText style={[styles.categorySwipeRowTitle, isSubcategory && styles.categorySwipeSubcategoryTitle]} numberOfLines={1}>{title}</ThemedText>
 		</View>
@@ -701,10 +704,11 @@ function CategorySwipeRow({ category, onPress, classicStyle, isSubcategory }: { 
   );
 }
 
-function CategorySwipeSection({ data, router, categoryBackground, categoryPageSlug }: { data: Record<string, unknown>; router: ReturnType<typeof useRouter>; categoryBackground?: CategoryBackgroundConfig; categoryPageSlug?: string }) {
+function CategorySwipeSection({ data, router, categoryBackground, categoryPageSlug, isCategoryScreen }: { data: Record<string, unknown>; router: ReturnType<typeof useRouter>; categoryBackground?: CategoryBackgroundConfig; categoryPageSlug?: string; isCategoryScreen: boolean }) {
   const categories = categoryListItems(data).filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'));
   const [selectedCategory, setSelectedCategory] = useState<Record<string, unknown> | null>(null);
   const classicStyle = categoryBackground?.categoryMenuStyle === 'classic';
+  const glassBackground = (isCategoryScreen || Boolean(categoryPageSlug)) && categoryGlassEffectIsActive(categoryBackground ?? categoryBackgroundDefaults);
 
   if (categories.length === 0) return null;
 
@@ -738,6 +742,7 @@ function CategorySwipeSection({ data, router, categoryBackground, categoryPageSl
             category={item}
             classicStyle={classicStyle}
             isSubcategory={Boolean(categoryPageSlug)}
+            glassBackground={glassBackground}
             onPress={() => openCategory(item)}
           />
         ))}
@@ -810,14 +815,15 @@ function CategorySwipeSection({ data, router, categoryBackground, categoryPageSl
   );
 }
 
-function CategoryRow({ category, router, classicStyle, showDivider }: { category: Record<string, unknown>; router: ReturnType<typeof useRouter>; classicStyle: boolean; showDivider: boolean }) {
+function CategoryRow({ category, router, classicStyle, showDivider, glassBackground }: { category: Record<string, unknown>; router: ReturnType<typeof useRouter>; classicStyle: boolean; showDivider: boolean; glassBackground: boolean }) {
   const title = text(category.title) || 'Categoria';
   const iconUrl = categoryIconUrl(category);
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => openCmsAction(router, category.action, title)}
-      style={({ pressed }) => [styles.categoryRow, classicStyle && styles.categoryRowClassic, classicStyle && !showDivider && styles.categoryRowClassicLast, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.categoryRow, glassBackground && styles.categoryRowGlass, classicStyle && styles.categoryRowClassic, classicStyle && !showDivider && styles.categoryRowClassicLast, pressed && styles.pressed]}>
+		{glassBackground && <CategoryGlassBackdrop borderRadius={30} />}
 		<View style={styles.categoryRowContent}>
           {!!iconUrl && <Image source={{ uri: iconUrl }} contentFit="contain" priority="high" cachePolicy="memory-disk" style={styles.categoryRowIcon} />}
 			<ThemedText style={[styles.categoryRowTitle, classicStyle && styles.categoryRowTitleClassic]}>{title}</ThemedText>
@@ -838,6 +844,7 @@ function CategoryGroup({
   categoryPageHeader = false,
   isCategoryPage = false,
   classicStyle = false,
+  glassBackground = false,
 }: {
   category: Record<string, unknown>;
   categoryPageIconUrl?: string;
@@ -849,6 +856,7 @@ function CategoryGroup({
   categoryPageHeader?: boolean;
   isCategoryPage?: boolean;
   classicStyle?: boolean;
+  glassBackground?: boolean;
 }) {
   const title = text(category.title) || 'Categoria';
   const iconUrl = categoryIconUrl(category) || categoryPageIconUrl || '';
@@ -894,7 +902,9 @@ function CategoryGroup({
           classicStyle && styles.subcategoryBlockClassic,
           !classicStyle && (!showParentHeader || (categoryPageHeader && !expanded)) && styles.subcategoryBlockCompact,
           !classicStyle && !!subcategoryHeading && expanded && styles.subcategoryBlockExpanded,
+          glassBackground && expanded && styles.subcategoryBlockGlass,
         ]}>
+          {glassBackground && expanded && <CategoryGlassBackdrop borderRadius={24} />}
           {!!subcategoryHeading && (
             <Pressable
               accessibilityRole="button"
@@ -904,9 +914,11 @@ function CategoryGroup({
                 styles.subcategoryHeader,
                 !classicStyle && expanded && styles.subcategoryHeaderExpanded,
                 !classicStyle && (!showParentHeader || categoryPageHeader) && styles.subcategoryHeaderCompact,
+                glassBackground && !expanded && styles.subcategoryHeaderGlass,
                 classicStyle && styles.subcategoryHeaderClassic,
                 classicStyle && !showParentHeader && styles.subcategoryHeaderCompactClassic,
               ]}>
+              {glassBackground && !expanded && <CategoryGlassBackdrop borderRadius={30} />}
               <ThemedText style={[styles.subcategoryHeading, classicStyle && styles.subcategoryHeadingClassic]}>{subcategoryHeading}</ThemedText>
               <View style={[styles.subcategoryChevron, expanded && styles.subcategoryChevronExpanded]}>
                 <ChevronRightIcon color="#0a0a0a" size={18} />
@@ -1305,6 +1317,8 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
       );
     };
 
+    const categoryGlassSurface = !isHome && !isFullScreenHero && isCategoryScreen
+      && categoryGlassEffectIsActive(categoryBackground ?? categoryBackgroundDefaults);
     const bannerSectionStyle = isCategoryScreen ? styles.categoryBannerSection : styles.bannerSection;
     const subcategoryBannerStyle = categoryPageSlug
       ? categoryBackground?.categoryMenuStyle === 'classic'
@@ -1315,10 +1329,11 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
     return (
       <View style={[
         isFullScreenHero ? styles.heroSection : [bannerSectionStyle, isHome && styles.homeBannerSection, isHome && homeBannerSectionStyle],
-        dark && { backgroundColor: theme.background },
+        dark && !categoryGlassSurface && { backgroundColor: theme.background },
         isCategoryScreen && categoryBackground?.categoryMenuStyle === 'classic' && styles.categoryBannerSectionClassic,
         subcategoryBannerStyle,
       ]}>
+        {categoryGlassSurface && <CategoryGlassBackdrop borderRadius={16} />}
         {!!text(data.mainTitle) && <ThemedText type="subtitle" style={[styles.bannerSectionTitle, isHome && homeBannerTitleStyle, searchPresentation && styles.searchBannerSectionTitle, dark && { color: theme.text }]}>{text(data.mainTitle)}</ThemedText>}
         {renderModeContent()}
       </View>
@@ -1358,7 +1373,7 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
   }
 
   if (section.name === 'CategoryListSwipe') {
-    return <CategorySwipeSection data={data} router={router} categoryBackground={categoryBackground} categoryPageSlug={categoryPageSlug} />;
+    return <CategorySwipeSection data={data} router={router} categoryBackground={categoryBackground} categoryPageSlug={categoryPageSlug} isCategoryScreen={isCategoryScreen} />;
   }
 
   if (section.name === 'CategoryAccordeon' || section.name === 'CategoryTree') {
@@ -1391,6 +1406,7 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
     const sectionHeading = !isDetailSection && section.name === 'CategoryTree' ? sectionTitle : '';
     const categoryPageHeader = Boolean(categoryPageSlug && showCategoryParentHeader);
     const classicStyle = categoryBackground?.categoryMenuStyle === 'classic';
+    const glassBackground = (isCategoryScreen || Boolean(categoryPageSlug)) && categoryGlassEffectIsActive(categoryBackground ?? categoryBackgroundDefaults);
 
     return (
       <ThemedView style={[
@@ -1405,8 +1421,8 @@ export function CmsSectionView({ section, categoryPageSlug, categoryPageIconUrl,
           classicStyle && (hasSubcategories || isDetailSection || section.name === 'CategoryAccordeon') && styles.categoryGroupsListClassic,
         ]}>
           {displayedCategories.map((category, index) => (hasSubcategories || isDetailSection || section.name === 'CategoryAccordeon')
-            ? <CategoryGroup key={`${text(category.title)}-${index}`} category={category} categoryPageIconUrl={categoryPageHeader ? categoryPageIconUrl : undefined} router={router} initiallyExpanded={initiallyExpanded} subcategoryHeading={configuredSubcategoryHeading} showBack={Boolean(categoryPageSlug && isDetailSection)} showParentHeader={showCategoryParentHeader} categoryPageHeader={categoryPageHeader} isCategoryPage={Boolean(categoryPageSlug)} classicStyle={classicStyle} />
-            : <CategoryRow key={`${text(category.title)}-${index}`} category={category} router={router} classicStyle={classicStyle} showDivider={index < displayedCategories.length - 1} />)}
+            ? <CategoryGroup key={`${text(category.title)}-${index}`} category={category} categoryPageIconUrl={categoryPageHeader ? categoryPageIconUrl : undefined} router={router} initiallyExpanded={initiallyExpanded} subcategoryHeading={configuredSubcategoryHeading} showBack={Boolean(categoryPageSlug && isDetailSection)} showParentHeader={showCategoryParentHeader} categoryPageHeader={categoryPageHeader} isCategoryPage={Boolean(categoryPageSlug)} classicStyle={classicStyle} glassBackground={glassBackground} />
+            : <CategoryRow key={`${text(category.title)}-${index}`} category={category} router={router} classicStyle={classicStyle} showDivider={index < displayedCategories.length - 1} glassBackground={glassBackground} />)}
         </View>
       </ThemedView>
     );

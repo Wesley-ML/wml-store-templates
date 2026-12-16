@@ -104,9 +104,9 @@ Sem imagem ativa, a tela mantém as três cores de fallback:
   "enabled": true,
   "backgroundImage": "https://.../categorias.jpg",
   "overlayMode": "gradient",
-  "surfaceColorStart": "#FFFFFF",
-  "surfaceColorMiddle": "#FFFFFF",
-  "surfaceColorEnd": "#FFFFFF",
+  "surfaceColorStart": "#E9E0D7",
+  "surfaceColorMiddle": "#F4ECE4",
+  "surfaceColorEnd": "#D9C9BA",
   "overlayColor": "#FFFFFF",
   "overlayOpacity": 0.72,
   "blurIntensity": 60
@@ -119,7 +119,10 @@ blocos continuam com largura total. `overlayMode` escolhe o efeito sobre a
 imagem: `gradient` aplica o gradiente horizontal estilo PDP (transparente,
 preto a 40% e preto a 70%); `blur` aplica blur translúcido na tela inteira e usa
 `overlayColor`, `overlayOpacity` e `blurIntensity`. Defina `enabled: false` para
-voltar às cores de fallback, mesmo mantendo a imagem publicada no documento.
+voltar às cores de fallback, mesmo mantendo a imagem publicada no documento. No
+layout `imageBackground`, as categorias mantêm o efeito de vidro mesmo sem uma
+imagem; nesse caso, configure `surfaceColorStart`, `surfaceColorMiddle` e
+`surfaceColorEnd` para definir as cores que aparecem desfocadas por trás delas.
 
 ## Carrossel de produtos por coleção e cor na Home
 

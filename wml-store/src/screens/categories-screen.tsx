@@ -5,7 +5,7 @@ import {
   getCategoryBackgroundConfig,
   type CategoryBackgroundConfig,
 } from '@/components/category-background';
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { CategoryMenuStyleToggle } from '@/components/category-menu-style-toggle';
 import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
@@ -17,7 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { CmsPage, getCmsPage } from '@/services/cms';
 import { resolvePageTheme, resolvePageThemeColors } from '@/services/cms-page-theme';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -91,6 +91,7 @@ function CategoriesScreenContent({
   const onScroll = useTabBarScroll();
   const pageTheme = usePageTheme();
   const theme = useTheme();
+  const surfaceBlurTarget = useRef<View | null>(null);
   const dark = pageTheme.isDark;
   const classicStyle = categoryBackground.categoryMenuStyle === 'classic';
   const categorySections = cmsPage?.sections.map((section, index) => (
@@ -116,14 +117,21 @@ function CategoriesScreenContent({
   );
 
   return (
-    <LinearGradient
-      colors={dark
-        ? [theme.background, theme.background, theme.background]
-        : categoryBackground.surfaceColors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.container, styles.gradientFill]}>
-      <CategoryBackground config={categoryBackground} style={styles.backgroundRoot}>
+    <View style={[styles.container, styles.gradientFill]}>
+      <BlurTargetView ref={surfaceBlurTarget} pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <LinearGradient
+          colors={dark
+            ? [theme.background, theme.background, theme.background]
+            : categoryBackground.surfaceColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </BlurTargetView>
+      <CategoryBackground
+        config={categoryBackground}
+        fallbackBlurTarget={surfaceBlurTarget}
+        style={styles.backgroundRoot}>
         <View style={styles.backgroundOverlay}>
           <SafeAreaView style={[styles.safeArea, classicStyle && styles.safeAreaClassic]}>
             <View style={styles.headerSurface}>
@@ -153,7 +161,7 @@ function CategoriesScreenContent({
           </SafeAreaView>
         </View>
       </CategoryBackground>
-    </LinearGradient>
+    </View>
   );
 }
 
