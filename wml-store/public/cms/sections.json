@@ -2070,7 +2070,7 @@
 			"properties": {
 				"visualStyle": {
 					"title": "Estilo visual da barra",
-					"description": "O estilo Vidro com blur usa fundo branco translúcido e desfoque de 10 px, seguindo o header. Em versões sem suporte nativo ao blur, mantém o fundo translúcido.",
+					"description": "A barra tem 6 px a mais de altura nos dois estilos. O estilo Vidro com blur usa fundo branco translúcido, desfoque de 10 px e borda branca de 1 px. Em versões sem suporte nativo ao blur, mantém o fundo translúcido.",
 					"type": "string",
 					"enum": ["standard", "glass"],
 					"enumNames": ["Padrão", "Vidro com blur"],

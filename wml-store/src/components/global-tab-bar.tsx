@@ -38,7 +38,13 @@ export default function GlobalTabBar() {
     <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, Spacing.two) }, hidden && styles.hidden]}>
       <BottomTabSurface
         visualStyle={hidden ? 'standard' : bottomTabSettings.visualStyle}
-        style={[styles.inner, { borderColor: bottomTabSettings.borderColor, borderWidth: bottomTabSettings.borderWidth }]}
+        style={[
+          styles.inner,
+          {
+            borderColor: glassAppearance ? 'transparent' : bottomTabSettings.borderColor,
+            borderWidth: glassAppearance ? 0 : bottomTabSettings.borderWidth,
+          },
+        ]}
         fallbackStyle={{ backgroundColor: withOpacity(bottomTabSettings.backgroundColor, bottomTabSettings.backgroundOpacity) }}
         blurTarget={blurTarget}>
         {items.map((item) => {
@@ -106,9 +112,9 @@ function isWhiteColor(color: string) {
 
 const styles = StyleSheet.create({
   outer: { position: 'absolute', left:0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: Spacing.three },
-  inner: { width: '100%', maxWidth: 520, flexDirection: 'row', padding: 6, borderRadius: 50, shadowColor: '#0a0a0a', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+  inner: { width: '100%', maxWidth: 520, flexDirection: 'row', paddingVertical: 5, paddingHorizontal: 5, borderRadius: 50, shadowColor: '#0a0a0a', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
   tabButton: { flex: 1, minWidth: 0 },
-  tabButtonView: { width: '100%', minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  tabButtonView: { width: '100%', minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   selected: { borderRadius: 22 },
   glassSelected: { overflow: 'hidden' },
   selectedGlassClip: { borderRadius: 22, overflow: 'hidden' },

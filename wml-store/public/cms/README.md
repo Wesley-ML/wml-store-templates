@@ -267,10 +267,11 @@ O tipo singleton `appSettings` representa as configurações globais do aplicati
 `borderWidth` aceita valores de 0 a 8. O valor `0` mantém a aparência atual sem borda; para exibir uma borda, informe a cor em `borderColor` e uma espessura maior que zero.
 
 No documento `bottom-bar-settings`, abra a seção `BottomTabSettings` e escolha
-`Padrão` ou `Vidro com blur` no campo `Estilo visual da barra`. `standard`
-mantém o estilo configurável atual. `glass` usa o mesmo tratamento do header,
-com fundo branco translúcido a 50% e blur de 10 px. Em dispositivos sem suporte
-ao blur nativo, o fundo continua translúcido. No modo `glass`, as cores brancas
+`Padrão` ou `Vidro com blur` no campo `Estilo visual da barra`. A barra tem 6 px
+a mais de altura nos dois estilos. `standard` mantém o estilo configurável atual.
+`glass` usa o mesmo tratamento do header, com fundo branco translúcido a 50%,
+blur de 10 px e borda branca de 1 px. Em dispositivos sem suporte ao blur nativo, o fundo continua
+translúcido. No modo `glass`, as cores brancas
 padrão dos ícones e textos passam automaticamente para tons escuros para manter
 o contraste. Cores personalizadas diferentes de branco continuam sendo
 respeitadas. `backgroundColor` e `backgroundOpacity` continuam controlando o

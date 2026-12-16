@@ -19,6 +19,9 @@ export default function BottomTabSurface({
   fallbackStyle: StyleProp<ViewStyle>;
   blurTarget?: RefObject<View | null> | null;
 }) {
+  const borderRadius = StyleSheet.flatten(style)?.borderRadius ?? 0;
+  const glassBorder = [StyleSheet.absoluteFill, styles.glassBorder, { borderRadius }];
+
   if (visualStyle === 'glass' && Platform.OS === 'web') {
     return (
       <View
@@ -30,12 +33,12 @@ export default function BottomTabSurface({
           },
         ]}>
         {children}
+        <View pointerEvents="none" style={glassBorder} />
       </View>
     );
   }
 
   if (visualStyle === 'glass') {
-    const borderRadius = StyleSheet.flatten(style)?.borderRadius ?? 0;
     return (
       <View style={style}>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: 'hidden' }]}>
@@ -48,9 +51,14 @@ export default function BottomTabSurface({
           />
         </View>
         {children}
+        <View pointerEvents="none" style={glassBorder} />
       </View>
     );
   }
 
   return <View style={[style, fallbackStyle]}>{children}</View>;
 }
+
+const styles = StyleSheet.create({
+  glassBorder: { borderWidth: 1, borderColor: '#FFFFFF', borderRadius: 50 },
+});
